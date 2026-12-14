@@ -1,0 +1,26 @@
+name: runtime
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: |
+          set -eo pipefail
+          img=stilldeadcode/radiance@sha256:e89e74c1905f7ec25c75a37af7921d4cc0859ee003ac391edb5cb974c5e6df13
+          docker pull "$img"
+          docker inspect "$img" --format '{{json .Config}}'
+          mkdir root
+          docker export "$(docker create "$img" /bin/sh)" | tar -xf - -C root --no-same-owner
+          du -h -d1 root/opt root/usr/local root/usr/lib
+          find root -iname '*radiance*' | head -80
+          uv python install 3.12 --install-dir "$PWD/py"
+          cp -a "$(find py -maxdepth 1 -type d -name 'cpython-3.12.*' | head -1)" python
+          uv pip install --target libs --python python/bin/python3 certifi
+          tar czf native.tar.gz python libs root/opt root/usr/local root/usr/lib root/usr/share/doc root/app* root/radiance* 2>err || cat err
+      - uses: actions/upload-artifact@v4
+        with:
+          name: runtime
+          path: native.tar.gz
+          compression-level: 0
