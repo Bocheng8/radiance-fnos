@@ -4,3 +4,5 @@ pack/
 *.tar.gz
 __pycache__/
 审核资料/
+
+*.zip

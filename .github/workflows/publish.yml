@@ -1,0 +1,22 @@
+name: Publish verified package
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        required: true
+      sha:
+        required: true
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RID: ${{ inputs.release }}
+      SHA: ${{ inputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -eu
+          python3 publish.py

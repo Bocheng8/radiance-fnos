@@ -27,6 +27,9 @@ with tarfile.open(ROOT/'radiance.fpk') as outer:
         for item in app:
             found.add(item.name)
             assert '/docker/' not in item.name and '.private' not in item.name and not item.name.endswith('.key')
+            if item.name.endswith('web/index.html'):
+                html=app.extractfile(item).read()
+                assert html.count(b'href="https://github.com/Bocheng8/radiance-fnos"')==2
             if item.name.endswith('ui/config'):
                 entry=json.load(app.extractfile(item))['.url']['radiance.main']
     assert entry['gatewaySocket']=='app.sock' and entry['gatewayPrefix']=='/app/radiance'
