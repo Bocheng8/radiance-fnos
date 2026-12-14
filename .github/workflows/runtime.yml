@@ -7,18 +7,22 @@ jobs:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
       - run: |
-          set -eo pipefail
+          set -e
           img=stilldeadcode/radiance@sha256:e89e74c1905f7ec25c75a37af7921d4cc0859ee003ac391edb5cb974c5e6df13
           docker pull "$img"
           docker inspect "$img" --format '{{json .Config}}'
           mkdir root
           docker export "$(docker create "$img" /bin/sh)" | tar -xf - -C root --no-same-owner
-          du -h -d1 root/opt root/usr/local root/usr/lib
+          du -h -d1 root/opt root/usr/lib
           find root -iname '*radiance*' | head -80
+          ls -l root/opt/radiance{,/bin}
+          find root/opt -type d | head -50
+          ls root/usr/lib/x86_64-linux-gnu/
+          find root -iname '*license*' | head -20
           uv python install 3.12 --install-dir "$PWD/py"
           cp -a "$(find py -maxdepth 1 -type d -name 'cpython-3.12.*' | head -1)" python
           uv pip install --target libs --python python/bin/python3 certifi
-          tar czf native.tar.gz python libs root/opt root/usr/local root/usr/lib root/usr/share/doc root/app* root/radiance* 2>err || cat err
+          tar czf native.tar.gz python libs root/opt root/usr/lib 
       - uses: actions/upload-artifact@v4
         with:
           name: runtime
