@@ -26,7 +26,7 @@ for f,data in {'config/privilege':{'defaults':{'run-as':'package'},'username':'r
 for n in [64,256]:
  for f in ['ICON.PNG' if n==64 else 'ICON_256.PNG',f'app/ui/images/icon_{n}.png']:shutil.copy(f'icons/{n}.png',p/f)
 shutil.copytree('web',p/'app/web',dirs_exist_ok=True)
-for f in ['main.sh','server.py','sources.py','native.tar.gz','LICENSE','NOTICE','engine.py','ld-linux-x86-64.so.2']:
+for f in ['main.sh','server.py','sources.py','native.tar.gz','LICENSE','NOTICE','engine.py','patchelf','patchelf.COPYING','ld-linux-x86-64.so.2']:
  shutil.copy(f,p/'app')
 def sha(f):
  with open(f,'rb') as stream:return hashlib.file_digest(stream,'sha256').hexdigest()

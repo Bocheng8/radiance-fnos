@@ -25,9 +25,9 @@ def command(r,v,model,opt,port,gpu):
  home=r/'root/opt/radiance'
  system=r/'root/usr/lib/x86_64-linux-gnu'
  paths=[home/'lib',system]+sorted({p.parent for p in home.rglob('*.so*')})
- env=dict(os.environ,HOME=str(v),RADIANCE_HOME=':'.join(map(str,paths)),ROCR_VISIBLE_DEVICES=str(gpu[0]),GPU_MAX_ALLOC_PERCENT='100',GPU_MAX_HEAP_SIZE='100')
+ env=dict(os.environ,HOME=str(v),RADIANCE_HOME=str(home/'share/radiance'),LD_LIBRARY_PATH=':'.join(map(str,paths)),ROCR_VISIBLE_DEVICES=str(gpu[0]),GPU_MAX_ALLOC_PERCENT='100',GPU_MAX_HEAP_SIZE='100')
  cfg=v/'engine.yaml'
  cfg.write_text('server:\n  host: 127.0.0.1\n  port: %d\n  download-dir: %s\n'%(port,json.dumps(str(model.parent),ensure_ascii=False))+
    ('memory:\n  gpu-headroom-mib: %d\n'%opt['vram'] if opt['vram'] else '')+
    'models:\n  local:\n    model: %s\n    max-model-len: %d\n'%(json.dumps(str(model),ensure_ascii=False),opt['context']))
- return [Path(__file__).resolve().parent/'ld-linux-x86-64.so.2','--library-path',':'.join(map(str,paths)),home/'bin/radiance','--config',cfg],env
+ return [home/'bin/radiance','--config',cfg],env

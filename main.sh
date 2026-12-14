@@ -11,11 +11,14 @@ case "$1" in
 setup)
  mkdir -p "$v"
  if test -f "$r/.manifest" && cmp -s native.sha256 "$r/.manifest"; then exit 0; fi
- chmod 755 ld-linux-x86-64.so.2
  sha256sum -c native.sha256
  mkdir -p "$v/staging.$$"
  tar --no-same-owner -xzf native.tar.gz -C "$v/staging.$$"
  stage="$v/staging.$$"
+ cp ld-linux-x86-64.so.2 "$stage/ld.so"
+ cp patchelf "$stage/patch"
+ chmod 755 "$stage/ld.so" "$stage/patch"
+ "$stage/patch" --set-interpreter "$r/ld.so" "$stage/root/opt/radiance/bin/radiance"
  cp native.sha256 "$stage/.manifest"
  test ! -e "$r"  || mv "$r" "$v/previous.$$"
  mv "$v/staging.$$" "$r"
