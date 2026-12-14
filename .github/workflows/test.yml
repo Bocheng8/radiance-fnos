@@ -1,0 +1,39 @@
+name: Gateway and offline installation
+on: workflow_dispatch
+permissions:
+  actions: read
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49280433802
+          name: runtime
+      - run: |
+          export TRIM_APPDEST="$PWD" TRIM_PKGVAR="$PWD/var" TRIM_DATA_ACCESSIBLE_PATHS="$PWD/models"
+          mkdir models guide
+          img=stilldeadcode/radiance@sha256:e89e74c1905f7ec25c75a37af7921d4cc0859ee003ac391edb5cb974c5e6df13
+          docker pull "$img"
+          cid=$(docker create "$img" /bin/sh)
+          docker cp -L "$cid:/lib64/ld-linux-x86-64.so.2" .
+          cp ld-linux-x86-64.so.2 guide/
+          sha256sum *.tar.gz > native.sha256
+          sh main.sh setup
+          ls -l var/runtime/root/opt/radiance/{lib,libexec/radiance}
+          python smoke.py
+          sh -x main.sh start || (cat var/service.log; exit 1)
+          sudo apt-get update -qq
+          sudo apt-get install -y fonts-noto-cjk
+          pip install playwright pillow
+          python -m playwright install chromium
+          python test.py || (tail -30 var/service.log; exit 1)
+          sh main.sh stop
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: guide
+          path: guide/
