@@ -6,3 +6,6 @@ __pycache__/
 审核资料/
 
 *.zip
+
+node_modules/
+package-lock.json

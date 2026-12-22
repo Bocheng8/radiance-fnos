@@ -1,39 +1,42 @@
-name: Gateway and offline installation
+name: Desktop, mobile and native gateway tests
 on: workflow_dispatch
 permissions:
-  actions: read
   contents: read
 jobs:
   build:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/setup-node@v4
         with:
-          github-token: ${{ github.token }}
-          run-id: 49280433802
-          name: runtime
+          node-version: '22'
       - run: |
+          set -eu
+          mkdir -p .private/released models guide
+          curl -fsSL --retry 3 https://github.com/Bocheng8/radiance-fnos/releases/download/v2.9.0-fnos.1/radiance.fpk -o .private/previous.fpk
+          python3 - <<'PY'
+          import tarfile
+          from pathlib import Path
+          with tarfile.open('.private/previous.fpk') as t:
+              Path('.private/previous-app.tgz').write_bytes(t.extractfile('app.tgz').read())
+          with tarfile.open('.private/previous-app.tgz') as t:
+              name=next(n for n in t.getnames() if n.endswith('native.tar.gz'))
+              Path('native.tar.gz').write_bytes(t.extractfile(name).read())
+          PY
           export TRIM_APPDEST="$PWD" TRIM_PKGVAR="$PWD/var" TRIM_DATA_ACCESSIBLE_PATHS="$PWD/models"
-          mkdir models guide
-          img=stilldeadcode/radiance@sha256:e89e74c1905f7ec25c75a37af7921d4cc0859ee003ac391edb5cb974c5e6df13
-          docker pull "$img"
-          cid=$(docker create "$img" /bin/sh)
-          docker cp -L "$cid:/lib64/ld-linux-x86-64.so.2" .
-          cp ld-linux-x86-64.so.2 guide/
-          sha256sum *.tar.gz > native.sha256
+          sha256sum native.tar.gz > native.sha256
           sh main.sh setup
-          ls -l var/runtime/root/opt/radiance/{lib,libexec/radiance}
-          python smoke.py
-          sh -x main.sh start || (cat var/service.log; exit 1)
-          sudo apt-get update -qq
-          sudo apt-get install -y fonts-noto-cjk
-          pip install playwright pillow
-          python -m playwright install chromium
-          python test.py || (tail -30 var/service.log; exit 1)
+          python3 smoke.py
+          sh main.sh start || (cat var/service.log; exit 1)
+          export PYTHONPATH="$PWD/var/runtime/libs"
+          python3 gateway_test.py
           sh main.sh stop
+          npm install --no-save playwright@1.58.2
+          npx playwright install --with-deps chromium webkit
+          sudo apt-get install -y fonts-noto-cjk
+          CI=true TEST_WEBKIT=1 PLAYWRIGHT_MODULE=playwright node ui-test.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: guide
-          path: guide/
+          name: ui-tests
+          path: .private/ui-results/

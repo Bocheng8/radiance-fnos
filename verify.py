@@ -15,7 +15,7 @@ with tarfile.open(ROOT/'radiance.fpk') as outer:
             for block in iter(lambda:f.read(4*1024*1024),b''):digest.update(block)
         assert digest.hexdigest()==item['sha256'],item['path']
     fields={k.strip():v.strip() for line in outer.extractfile('manifest').read().decode().splitlines() if '=' in line for k,v in [line.split('=',1)]}
-    assert fields['appname']=='radiance' and fields['version']=='2.9.0-1'
+    assert fields['appname']=='radiance' and fields['version']=='2.9.0-2'
     assert fields['maintainer']=='Radiance' and fields['distributor']=='伯承'
     assert 'install_dep_apps' not in fields
     resources=json.load(outer.extractfile('config/resource'));assert 'docker-project' not in resources

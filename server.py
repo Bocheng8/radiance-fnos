@@ -1,7 +1,7 @@
 import os,sys,json,subprocess as sp,signal,shutil,socket,socketserver,threading,secrets,urllib.request as url,ssl,re,http.client,time
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
-import certifi,sources
+import certifi,sources,ads
 os.umask(0o077)
 A=Path(__file__).resolve().parent
 V=Path(os.environ['TRIM_PKGVAR'])
@@ -125,10 +125,11 @@ class Handler(BaseHTTPRequestHandler):
    if route==P.rstrip('/'):route=P
    if not route.startswith(P):return self.send_error(404)
    path=route[len(P):]
+   if path=='native/ads' and self.command in ('GET','HEAD'):return self.reply({'slides':ads.slides()})
    if path in ('engine/v1/chat/completions','engine/v1/models'):target=self.path[len(P+'engine'):]
    elif self.command in ('GET','HEAD'):
     path=path or 'index.html'
-    if not re.fullmatch(r'index\.html|app\.js|style\.css|support/\w+\.png|guide/\w+\.jpg|bridge\.js|sdk\.js',path):return self.send_error(404)
+    if not re.fullmatch(r'index\.html|app\.js|style\.css|chat-store\.js|attachments\.js|carousel\.js|support/\w+\.png|guide/\w+\.jpg|promos/(?:strata|basalt)\.jpg|icon\.png|bridge\.js|sdk\.js',path):return self.send_error(404)
     f=A/'web'/path
     if not f.is_file():return self.send_error(404)
     return self.reply(f.read_bytes().replace(b'__TOKEN__',token.encode()) if path=='index.html' else f.read_bytes(),{'.js':'text/javascript','.html':'text/html; charset=utf-8','.css':'text/css','.jpg':'image/jpeg','.png':'image/png'}[f.suffix])
