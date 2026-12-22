@@ -1,6 +1,7 @@
 let dbPromise;
 function db(){return dbPromise??=new Promise((ok,no)=>{
- const req=indexedDB.open('radiance-fnos-chats',1);
+ const owner=document.querySelector('meta[name=userid]')?.content||'local';
+ const req=indexedDB.open('radiance-fnos-chats-'+owner,1);
  req.onupgradeneeded=()=>req.result.createObjectStore('state');
  req.onsuccess=()=>ok(req.result);req.onerror=()=>no(req.error);
  req.onblocked=()=>no(Error('请关闭其他 Radiance 窗口后重试'));

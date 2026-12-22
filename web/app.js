@@ -40,6 +40,7 @@ function restoreDraft(){const c=convo();if(!c)return;id('prompt').value=c.draft|
 id('prompt').oninput=()=>{const c=ensureChat();c.draft=id('prompt').value;clearTimeout(draftTimer);draftTimer=setTimeout(persist,350)};
 id('prompt').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();id('send').click()}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)persist()});
+id('home-title').onclick=()=>go('home');
 id('new-chat').onclick=()=>{stashDraft();makeChat();go('chat')};
 async function clearChats(){if(pending||reading)return notify('请等待生成或附件读取完成');if(!confirm('永久清空此浏览器保存的全部聊天记录和图片？'))return;chats=[];current='';id('prompt').value='';await persist();renderConversations();go('home')}
 id('clear-chats').onclick=id('clear-chats-settings').onclick=clearChats;

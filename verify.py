@@ -33,6 +33,6 @@ with tarfile.open(ROOT/'radiance.fpk') as outer:
             if item.name.endswith('ui/config'):
                 entry=json.load(app.extractfile(item))['.url']['radiance.main']
     assert entry['gatewaySocket']=='app.sock' and entry['gatewayPrefix']=='/app/radiance'
-    for n in ('native.tar.gz','ld-linux-x86-64.so.2','web/app.js','web/sdk.js','web/guide/4.jpg','web/support/wechat.png'):
+    for n in ('native.tar.gz','ld-linux-x86-64.so.2','ads.py','web/app.js','web/sdk.js','web/attachments.js','web/chat-store.js','web/carousel.js','web/promos/strata.jpg','web/promos/basalt.jpg','web/guide/4.jpg','web/support/wechat.png'):
         assert any(f.endswith(n) for f in found),n
 print('Signed FPK contents verified')

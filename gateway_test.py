@@ -35,6 +35,9 @@ class GatewayTests(unittest.TestCase):
   h.update(headers or {})
   c=Connection('gateway');c.request('POST' if body else 'GET','/app/radiance/'+path,body,h);r=c.getresponse();status=r.status;data=r.read();c.close();return status,data
  def test_static_gateway(self):
+  body=self.request('')[1]
+  self.assertIn(b'name="userid" content="1000"',body)
+  self.assertNotIn(b'__USERID__',body)
   for path in ['','app.js','style.css','sdk.js','chat-store.js','attachments.js','carousel.js','icon.png','promos/strata.jpg','promos/basalt.jpg','native/ads']:
    self.assertEqual(self.request(path)[0],200,path)
   self.assertEqual(self.request('app.js',headers={'X-Trim-Isadmin':'false'})[0],403)

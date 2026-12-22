@@ -132,7 +132,7 @@ class Handler(BaseHTTPRequestHandler):
     if not re.fullmatch(r'index\.html|app\.js|style\.css|chat-store\.js|attachments\.js|carousel\.js|support/\w+\.png|guide/\w+\.jpg|promos/(?:strata|basalt)\.jpg|icon\.png|bridge\.js|sdk\.js',path):return self.send_error(404)
     f=A/'web'/path
     if not f.is_file():return self.send_error(404)
-    return self.reply(f.read_bytes().replace(b'__TOKEN__',token.encode()) if path=='index.html' else f.read_bytes(),{'.js':'text/javascript','.html':'text/html; charset=utf-8','.css':'text/css','.jpg':'image/jpeg','.png':'image/png'}[f.suffix])
+    return self.reply(f.read_bytes().replace(b'__TOKEN__',token.encode()).replace(b'__USERID__',self.headers['X-Trim-Userid'].encode()) if path=='index.html' else f.read_bytes(),{'.js':'text/javascript','.html':'text/html; charset=utf-8','.css':'text/css','.jpg':'image/jpeg','.png':'image/png'}[f.suffix])
    elif path!='action':return self.send_error(404)
    if self.command=='POST' and self.headers.get('X-Radiance-Fnos')!=token:return self.reply({'error':'服务已重启，请刷新窗口'},status=403)
   n=int(self.headers.get('Content-Length',0))
